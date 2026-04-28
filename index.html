@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Personal Boundaries Toolkit</title>
+<style>
+  :root {
+    --color-background-primary: #ffffff;
+    --color-background-secondary: #f5f4f0;
+    --color-background-tertiary: #efede8;
+    --color-text-primary: #1a1a18;
+    --color-text-secondary: #5f5e5a;
+    --color-text-tertiary: #888780;
+    --color-border-tertiary: rgba(0,0,0,0.12);
+    --color-border-secondary: rgba(0,0,0,0.22);
+    --color-border-primary: rgba(0,0,0,0.35);
+    --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --border-radius-md: 8px;
+    --border-radius-lg: 12px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-background-primary: #1e1e1c;
+      --color-background-secondary: #2a2a27;
+      --color-background-tertiary: #333330;
+      --color-text-primary: #f0ede6;
+      --color-text-secondary: #b4b2a9;
+      --color-text-tertiary: #888780;
+      --color-border-tertiary: rgba(255,255,255,0.1);
+      --color-border-secondary: rgba(255,255,255,0.18);
+      --color-border-primary: rgba(255,255,255,0.28);
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-sans);
+    color: var(--color-text-primary);
+    background: var(--color-background-tertiary);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+  .container { max-width: 700px; margin: 0 auto; }
+  h1 { font-size: 22px; font-weight: 500; margin-bottom: 0.25rem; }
+  .subtitle { font-size: 14px; color: var(--color-text-secondary); margin-bottom: 1.5rem; }
+  .wrap { padding: 0; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .tab {
+    padding: 7px 16px;
+    border: 0.5px solid var(--color-border-secondary);
+    border-radius: 20px;
+    background: var(--color-background-primary);
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--color-text-secondary);
+    transition: all .15s;
+  }
+  .tab.active {
+    background: var(--color-background-secondary);
+    border-color: var(--color-border-primary);
+    color: var(--color-text-primary);
+    font-weight: 500;
+  }
+  .tab:hover { border-color: var(--color-border-primary); }
+  .section { display: none; }
+  .section.show { display: block; }
+  .card {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    padding: 1rem 1.25rem;
+    margin-bottom: 10px;
+  }
+  .card-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+  .dot-purple { background: #7F77DD; }
+  .dot-teal { background: #1D9E75; }
+  .dot-coral { background: #D85A30; }
+  .dot-amber { background: #BA7517; }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 10px; font-weight: 500; margin-left: auto; flex-shrink: 0; }
+  .badge-high { background: #FAECE7; color: #993C1D; }
+  .badge-med { background: #FAEEDA; color: #854F0B; }
+  .badge-low { background: #EAF3DE; color: #3B6D11; }
+  .card-title { font-size: 14px; font-weight: 500; line-height: 1.4; }
+  .card-desc { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 10px; line-height: 1.6; }
+  .script-box {
+    background: var(--color-background-secondary);
+    border-left: 2px solid #7F77DD;
+    padding: 10px 12px;
+    border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0;
+    font-size: 12.5px;
+    color: var(--color-text-secondary);
+    font-style: italic;
+    line-height: 1.6;
+    margin-top: 6px;
+  }
+  .checklist-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+    cursor: pointer;
+  }
+  .checklist-item:last-child { border-bottom: none; }
+  .checkbox {
+    width: 18px; height: 18px;
+    border: 1.5px solid var(--color-border-secondary);
+    border-radius: 4px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+    transition: all .15s;
+  }
+  .checkbox.checked { background: #7F77DD; border-color: #7F77DD; }
+  .check-svg { opacity: 0; transition: opacity .15s; }
+  .checkbox.checked .check-svg { opacity: 1; }
+  .item-text { font-size: 13px; line-height: 1.5; color: var(--color-text-secondary); transition: color .15s; }
+  .item-text.checked { color: var(--color-text-tertiary); text-decoration: line-through; text-decoration-color: var(--color-border-secondary); }
+  .progress-wrap { margin-bottom: 1.5rem; }
+  .progress-bar-bg { height: 6px; background: var(--color-background-secondary); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+  .progress-bar-fill { height: 100%; background: #7F77DD; border-radius: 3px; transition: width .3s; }
+  .progress-label { font-size: 12px; color: var(--color-text-secondary); display: flex; justify-content: space-between; }
+  .section-label {
+    font-size: 11px; font-weight: 500;
+    text-transform: uppercase; letter-spacing: .06em;
+    color: var(--color-text-tertiary);
+    margin: 1rem 0 .5rem;
+  }
+  .cta-btn {
+    margin-top: .75rem;
+    font-size: 13px;
+    padding: 8px 16px;
+    border: 0.5px solid var(--color-border-secondary);
+    border-radius: var(--border-radius-md);
+    background: transparent;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+  }
+  .cta-btn:hover { background: var(--color-background-secondary); }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Personal boundaries toolkit</h1>
+  <p class="subtitle">Tap a category to explore boundaries that reduce stress and overwhelm.</p>
+  <div class="wrap">
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('work', this)">Work & career</button>
+      <button class="tab" onclick="showTab('relationships', this)">Relationships</button>
+      <button class="tab" onclick="showTab('social', this)">Social media & tech</button>
+      <button class="tab" onclick="showTab('checklist', this)">My commitments</button>
+    </div>
+
+    <div id="work" class="section show">
+      <p class="section-label">Common stress triggers & how to address them</p>
+      <div class="card">
+        <div class="card-head"><div class="dot dot-coral"></div><span class="card-title">After-hours messages</span><span class="badge badge-high">High impact</span></div>
+        <div class="card-desc">Responding to work messages outside work hours trains others to expect it — and trains your nervous system to stay on alert.</div>
+        <div class="script-box">"I check messages during work hours. I'll get back to you by [time] tomorrow."</div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="dot dot-amber"></div><span class="card-title">Taking on others' work</span><span class="badge badge-high">High impact</span></div>
+        <div class="card-desc">Saying yes to every request leaves you overloaded and resentful. You can be helpful without being available for everything.</div>
+        <div class="script-box">"I'm at capacity right now — can we revisit this next week, or is there someone else who could help?"</div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="dot dot-purple"></div><span class="card-title">Unclear deadlines & scope</span><span class="badge badge-med">Medium impact</span></div>
+        <div class="card-desc">Vague requests create invisible pressure. Asking for clarity isn't difficult — it's professional.</div>
+        <div class="script-box">"Before I start, can you confirm the deadline and what 'done' looks like for you?"</div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="dot dot-teal"></div><span class="card-title">Skipping lunch & breaks</span><span class="badge badge-med">Medium impact</span></div>
+        <div class="card-desc">Rest is not a reward — it's a requirement. Blocking breaks on your calendar makes them real.</div>
+        <div class="script-box">"I have something blocked then — can we find another time?"</div>
+      </div>
+    </div>
+
+    <div id="relationships" class="section">
+      <p class="section-label">Common stress triggers & how to address them</p>
+      <div class="card">
+        <div class="card-head"><div class="dot dot-coral"></div><span class="card-title">Emotional dumping</span><span class="badge badge-high">High impact</span></div>
+        <div class="card-desc">Being someone's emotional outlet 24/7 is exhausting. You can care without absorbing everything.</div>
+        <div class="script-box">"I want to support you, but I'm not in the headspace to take this on right now. Can we talk later tonight?"</div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="dot dot-amber"></div><span class="card-title">Last-minute demands on your time</span><span class="badge badge-high">High impact</span></div>
+        <div class="card-desc">Chronic last-minute asks train people to expect your time on demand. A gentle pattern-break helps.</div>
+        <div class="script-box">"I can't make it work today, but I'd love to — can you give me a bit more notice next time?"</div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="dot dot-purple"></div><span class="card-title">Unsolicited advice or criticism</span><span class="badge badge-med">Medium impact</span></div>
+        <div class="card-desc">You don't need to justify your choices or defend yourself. A simple redirect is enough.</div>
+        <div class="script-box">"I've actually already made my decision on this — I appreciate you caring though."</div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="dot dot-teal"></div><span class="card-title">Guilt-tripping or pressure</span><span class="badge badge-med">Medium impact</span></div>
+        <div class="card-desc">Guilt is information — but it's not an obligation. You can acknowledge someone's feelings and still say no.</div>
+        <div class="script-box">"I understand you're disappointed. My answer is still no, and I hope you can respect that."</div>
+      </div>
+    </div>
+
+    <div id="social" class="section">
+      <p class="section-label">Common stress triggers & how to address them</p>
+      <div class="card">
+        <div class="card-head"><div class="dot dot-coral"></div><span class="card-title">Constant availability on chat</span><span class="badge badge-high">High impact</span></div>
+        <div class="card-desc">Being online doesn't mean being on-call. Response time is a boundary you can set explicitly.</div>
+        <div class="script-box">"I usually reply within a few hours — if it's urgent, call me."</div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="dot dot-amber"></div><span class="card-title">Doomscrolling before sleep</span><span class="badge badge-high">High impact</span></div>
+        <div class="card-desc">Screens in the last hour before sleep are one of the biggest contributors to stress and poor rest.</div>
+        <div class="script-box">Set a phone curfew — e.g. "No phone after 9:30pm." Put it in Do Not Disturb. Start with one night.</div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="dot dot-purple"></div><span class="card-title">Comparing yourself online</span><span class="badge badge-med">Medium impact</span></div>
+        <div class="card-desc">Curating who you follow is a form of boundary. You control whose highlight reel you consume.</div>
+        <div class="script-box">Audit your feed monthly: "Does seeing this account make me feel better or worse?" Mute freely.</div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="dot dot-teal"></div><span class="card-title">Notifications pulling focus</span><span class="badge badge-low">Low barrier</span></div>
+        <div class="card-desc">Every notification is a small hijack of your attention. Turn off all but the truly urgent ones.</div>
+        <div class="script-box">Keep only calls and calendar alerts on. Everything else can wait for when you choose to check.</div>
+      </div>
+    </div>
+
+    <div id="checklist" class="section">
+      <div class="progress-wrap">
+        <div class="progress-label"><span id="prog-text">0 of 12 commitments made</span><span id="prog-pct">0%</span></div>
+        <div class="progress-bar-bg"><div class="progress-bar-fill" id="prog-bar" style="width:0%"></div></div>
+      </div>
+      <p class="section-label">Work & career</p>
+      <div class="card" style="padding:.75rem 1rem">
+        <div class="checklist-item" onclick="toggle(this)"><div class="checkbox"><svg class="check-svg" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4l3 3 6-6" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="item-text">I won't respond to work messages after [my cutoff time]</div></div>
+        <div class="checklist-item" onclick="toggle(this)"><div class="checkbox"><svg class="check-svg" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4l3 3 6-6" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="item-text">I'll ask for a clear deadline before taking on any new task</div></div>
+        <div class="checklist-item" onclick="toggle(this)"><div class="checkbox"><svg class="check-svg" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4l3 3 6-6" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="item-text">I'll block lunch or a break on my calendar each day</div></div>
+        <div class="checklist-item" onclick="toggle(this)"><div class="checkbox"><svg class="check-svg" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4l3 3 6-6" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="item-text">I'll say "I'm at capacity" when I genuinely am — without over-explaining</div></div>
+      </div>
+      <p class="section-label">Relationships</p>
+      <div class="card" style="padding:.75rem 1rem">
+        <div class="checklist-item" onclick="toggle(this)"><div class="checkbox"><svg class="check-svg" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4l3 3 6-6" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="item-text">I won't apologize for saying no to requests that drain me</div></div>
+        <div class="checklist-item" onclick="toggle(this)"><div class="checkbox"><svg class="check-svg" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4l3 3 6-6" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="item-text">I'll ask for notice when people want my time</div></div>
+        <div class="checklist-item" onclick="toggle(this)"><div class="checkbox"><svg class="check-svg" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4l3 3 6-6" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="item-text">I'll name when I'm not in the headspace to take on someone else's stress</div></div>
+        <div class="checklist-item" onclick="toggle(this)"><div class="checkbox"><svg class="check-svg" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4l3 3 6-6" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="item-text">I won't justify or defend my personal decisions when I don't want to</div></div>
+      </div>
+      <p class="section-label">Social media & tech</p>
+      <div class="card" style="padding:.75rem 1rem">
+        <div class="checklist-item" onclick="toggle(this)"><div class="checkbox"><svg class="check-svg" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4l3 3 6-6" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="item-text">I'll set a phone curfew and put it on Do Not Disturb at night</div></div>
+        <div class="checklist-item" onclick="toggle(this)"><div class="checkbox"><svg class="check-svg" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4l3 3 6-6" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="item-text">I'll turn off all non-urgent notifications</div></div>
+        <div class="checklist-item" onclick="toggle(this)"><div class="checkbox"><svg class="check-svg" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4l3 3 6-6" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="item-text">I'll mute or unfollow accounts that consistently make me feel worse</div></div>
+        <div class="checklist-item" onclick="toggle(this)"><div class="checkbox"><svg class="check-svg" width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4l3 3 6-6" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="item-text">I won't feel obligated to reply instantly to non-urgent messages</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+function showTab(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('show'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('show');
+  btn.classList.add('active');
+}
+function toggle(item) {
+  const cb = item.querySelector('.checkbox');
+  const txt = item.querySelector('.item-text');
+  cb.classList.toggle('checked');
+  txt.classList.toggle('checked');
+  updateProgress();
+}
+function updateProgress() {
+  const total = document.querySelectorAll('.checklist-item').length;
+  const done = document.querySelectorAll('.checkbox.checked').length;
+  const pct = Math.round(done / total * 100);
+  document.getElementById('prog-text').textContent = done + ' of ' + total + ' commitments made';
+  document.getElementById('prog-pct').textContent = pct + '%';
+  document.getElementById('prog-bar').style.width = pct + '%';
+}
+</script>
+</body>
+</html>
